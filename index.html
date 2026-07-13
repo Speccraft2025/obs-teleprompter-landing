@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OBS Teleprompter — Read your script. Keep your eye contact.</title>
+<meta name="description" content="A native teleprompter source for OBS Studio. Your script scrolls inside your scene, at your pace, on your hotkeys. Free for macOS (Apple Silicon).">
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #12151a;
+    --line: #1f242c;
+    --text: #e8ebef;
+    --muted: #9aa3ad;
+    --accent: #4ade80;
+    --accent-dim: #16351f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 22px 0; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-weight: 700; letter-spacing: -0.02em; font-size: 17px; }
+  .logo span { color: var(--accent); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 14px; }
+  nav a:hover { color: var(--text); }
+
+  .hero { padding: 88px 0 64px; text-align: center; }
+  .hero h1 {
+    font-size: clamp(34px, 6vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    max-width: 780px;
+    margin: 0 auto 20px;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.sub {
+    color: var(--muted);
+    font-size: clamp(16px, 2.4vw, 20px);
+    max-width: 640px;
+    margin: 0 auto 36px;
+  }
+  .cta {
+    display: inline-block;
+    background: var(--accent);
+    color: #06220f;
+    font-weight: 700;
+    font-size: 17px;
+    padding: 14px 30px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .cta:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(74, 222, 128, 0.25); }
+  .cta-note { display: block; margin-top: 14px; color: var(--muted); font-size: 13px; }
+
+  .prompter {
+    margin: 64px auto 0;
+    max-width: 660px;
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    height: 240px;
+    overflow: hidden;
+    position: relative;
+    text-align: center;
+  }
+  .prompter::before, .prompter::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 60px; z-index: 2; pointer-events: none;
+  }
+  .prompter::before { top: 0; background: linear-gradient(#000, transparent); }
+  .prompter::after { bottom: 0; background: linear-gradient(transparent, #000); }
+  .prompter .roll {
+    position: absolute; width: 100%;
+    animation: roll 14s linear infinite;
+    font-size: 26px; font-weight: 600; line-height: 1.7; color: #fff;
+  }
+  @keyframes roll { from { top: 240px; } to { top: -420px; } }
+  .prompter .rec {
+    position: absolute; top: 12px; right: 14px; z-index: 3;
+    color: #f87171; font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  }
+  .prompter .rec::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #f87171; margin-right: 6px; animation: blink 1.2s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.15; } }
+
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.02em; margin-bottom: 10px; }
+  .lead { color: var(--muted); max-width: 620px; margin-bottom: 40px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .card h3 { font-size: 16px; margin-bottom: 8px; }
+  .card h3 .k { color: var(--accent); margin-right: 8px; }
+  .card p { color: var(--muted); font-size: 14.5px; }
+
+  .steps { counter-reset: step; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--accent-dim); color: var(--accent);
+    font-weight: 700; font-size: 14px; margin-bottom: 12px;
+  }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: 14.5px; }
+  .step code { background: #0a0c0f; border: 1px solid var(--line); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; color: var(--text); }
+
+  .install-box {
+    background: #0a0c0f; border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13.5px; color: var(--muted); overflow-x: auto; white-space: pre; line-height: 1.9;
+  }
+  .install-box b { color: var(--text); font-weight: 600; }
+
+  .faq details {
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); padding: 16px 20px; margin-bottom: 10px;
+  }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .faq p { color: var(--muted); font-size: 14.5px; margin-top: 10px; }
+
+  .bottom-cta { text-align: center; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">OBS <span>Teleprompter</span></div>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="#download">Download</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="download">
+  <div class="wrap">
+    <h1>Read your script.<br><em>Keep your eye contact.</em></h1>
+    <p class="sub">A teleprompter that lives inside OBS Studio — your script scrolls right in your scene, at your pace, on your hotkeys. No second app. No second monitor. No shifty eyes.</p>
+    <a class="cta" href="obs-teleprompter-1.0.0-macos-arm64.zip" download>Download free for macOS</a>
+    <span class="cta-note">v1.0.0 · Apple Silicon · OBS Studio 32</span>
+
+    <div class="prompter" aria-hidden="true">
+      <div class="rec">REC</div>
+      <div class="roll">
+        Welcome back to the channel.<br>
+        Today we're covering the three things<br>
+        nobody tells you about going live —<br>
+        and the one mistake that makes<br>
+        every new streamer look nervous:<br>
+        reading off a doc next to the lens.<br>
+        This is how you fix it.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything a prompter should do. Nothing it shouldn't.</h2>
+    <p class="lead">Built as a native OBS source in C++ — it renders on the graphics pipeline like any other source, not as a browser hack or a floating window you have to hide.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="k">▸</span>Speed you control, live</h3>
+        <p>Set your pace with a per-pixel speed slider, then nudge it up or down mid-take with hotkeys — without touching your mouse or your settings panel. Changes stick.</p>
+      </div>
+      <div class="card">
+        <h3><span class="k">▸</span>Mirror mode</h3>
+        <p>One checkbox flips the text for beam-splitter glass. Your hardware prompter rig works out of the box.</p>
+      </div>
+      <div class="card">
+        <h3><span class="k">▸</span>Countdown &amp; loop</h3>
+        <p>A configurable countdown before the scroll starts, so you're never caught mid-breath. Loop it for rehearsal runs.</p>
+      </div>
+      <div class="card">
+        <h3><span class="k">▸</span>Your typography</h3>
+        <p>Any installed font, any size, adjustable line spacing and margins — dial in text you can actually read at distance.</p>
+      </div>
+      <div class="card">
+        <h3><span class="k">▸</span>Legible anywhere</h3>
+        <p>A semi-transparent backdrop keeps your script readable over any scene, at any opacity you choose.</p>
+      </div>
+      <div class="card">
+        <h3><span class="k">▸</span>On camera, or off</h3>
+        <p>It's a normal OBS source: put it in a preview-only scene and your audience never sees it — only you do.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Live in two minutes</h2>
+    <p class="lead">If you've added a source in OBS before, you already know how to use it.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Install</h3>
+        <p>Unzip the download into <code>~/Library/Application&nbsp;Support/obs-studio/plugins/</code> and restart OBS.</p>
+      </div>
+      <div class="step">
+        <h3>Add the source</h3>
+        <p>Click <code>+</code> under Sources and pick <b>Teleprompter</b>. Paste your script into the text box.</p>
+      </div>
+      <div class="step">
+        <h3>Hit Play</h3>
+        <p>Set your speed, bind your hotkeys, and go live. Speed up or slow down without breaking your delivery.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 28px;" class="install-box"><b># install from the terminal, if you prefer</b>
+unzip obs-teleprompter-1.0.0-macos-arm64.zip \
+  -d ~/Library/Application\ Support/obs-studio/plugins/</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap faq">
+    <h2>Questions, answered</h2>
+    <p class="lead"></p>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. Version 1.0 is a free download — no account, no watermark, no trial timer.</p>
+    </details>
+    <details>
+      <summary>Will my viewers see the script?</summary>
+      <p>Only if you want them to. The prompter is a regular OBS source, so you decide which scenes it appears in. Keep it in a preview-only scene (or above your sources on a projector view) and it stays your secret.</p>
+    </details>
+    <details>
+      <summary>What do I need to run it?</summary>
+      <p>OBS Studio 32 on an Apple Silicon Mac (M1 or newer), macOS 13+. Intel Macs, Windows and Linux are on the roadmap.</p>
+    </details>
+    <details>
+      <summary>Does it work with a hardware teleprompter?</summary>
+      <p>Yes — enable Mirror mode and feed the scene to your beam-splitter monitor. The text flips so it reads correctly through the glass.</p>
+    </details>
+    <details>
+      <summary>Can I change the speed while recording?</summary>
+      <p>That's the whole point. Bind the Speed Up / Speed Down hotkeys and adjust your pace mid-sentence without touching OBS.</p>
+    </details>
+  </div>
+</section>
+
+<section class="bottom-cta">
+  <div class="wrap">
+    <h2>Your next take, without the darting eyes.</h2>
+    <p class="lead" style="margin: 10px auto 30px;">Free download. Installed in two minutes. In your next video today.</p>
+    <a class="cta" href="obs-teleprompter-1.0.0-macos-arm64.zip" download>Download OBS Teleprompter</a>
+    <span class="cta-note">v1.0.0 · macOS (Apple Silicon) · OBS Studio 32</span>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Speccraft Media</div>
+    <div>OBS is a trademark of its respective owners; this is an independent plugin.</div>
+  </div>
+</footer>
+
+</body>
+</html>
