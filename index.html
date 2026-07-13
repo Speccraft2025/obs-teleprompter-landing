@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OBS Teleprompter — Read your script. Keep your eye contact.</title>
-<meta name="description" content="A native teleprompter source for OBS Studio. Your script scrolls inside your scene, at your pace, on your hotkeys. Free for macOS (Apple Silicon).">
+<meta name="description" content="A teleprompter for OBS Studio that only you can see. The script scrolls in a private window macOS excludes from every recording, stream, and screen share. Free for Apple Silicon.">
 <style>
   :root {
     --bg: #0b0d10;
@@ -159,9 +159,9 @@
 <section class="hero" id="download">
   <div class="wrap">
     <h1>Read your script.<br><em>Keep your eye contact.</em></h1>
-    <p class="sub">A teleprompter that lives inside OBS Studio — your script scrolls right in your scene, at your pace, on your hotkeys. No second app. No second monitor. No shifty eyes.</p>
-    <a class="cta" href="obs-teleprompter-1.0.0-macos-arm64.zip" download>Download free for macOS</a>
-    <span class="cta-note">v1.0.0 · Apple Silicon · OBS Studio 32</span>
+    <p class="sub">A teleprompter for OBS Studio that <em style="font-style:normal;color:var(--text)">only you can see</em>. Your script scrolls in a private window that macOS excludes from every recording, stream, and screen share — even when your whole screen is being captured, the output stays clean.</p>
+    <a class="cta" href="obs-teleprompter-1.1.0-macos-arm64.zip" download>Download free for macOS</a>
+    <span class="cta-note">v1.1.0 · Apple Silicon · OBS Studio 32</span>
 
     <div class="prompter" aria-hidden="true">
       <div class="rec">REC</div>
@@ -181,8 +181,12 @@
 <section id="features">
   <div class="wrap">
     <h2>Everything a prompter should do. Nothing it shouldn't.</h2>
-    <p class="lead">Built as a native OBS source in C++ — it renders on the graphics pipeline like any other source, not as a browser hack or a floating window you have to hide.</p>
+    <p class="lead">Built as a native OBS plugin in C++ — the prompter lives with your scenes, plays on your hotkeys, and stays out of your output by design, not by careful scene juggling.</p>
     <div class="grid">
+      <div class="card">
+        <h3><span class="k">▸</span>Invisible to recordings</h3>
+        <p>The script shows in a floating window that macOS excludes from screen capture at the OS level. Recordings, streams, screen shares, even screenshots — none of them contain your script. Ever.</p>
+      </div>
       <div class="card">
         <h3><span class="k">▸</span>Speed you control, live</h3>
         <p>Set your pace with a per-pixel speed slider, then nudge it up or down mid-take with hotkeys — without touching your mouse or your settings panel. Changes stick.</p>
@@ -204,8 +208,8 @@
         <p>A semi-transparent backdrop keeps your script readable over any scene, at any opacity you choose.</p>
       </div>
       <div class="card">
-        <h3><span class="k">▸</span>On camera, or off</h3>
-        <p>It's a normal OBS source: put it in a preview-only scene and your audience never sees it — only you do.</p>
+        <h3><span class="k">▸</span>Sits where you read</h3>
+        <p>Drag the prompter window right under your camera and resize it to taste. It floats above your other apps and remembers its spot for next time.</p>
       </div>
     </div>
   </div>
@@ -231,7 +235,7 @@
     </div>
 
     <div style="margin-top: 28px;" class="install-box"><b># install from the terminal, if you prefer</b>
-unzip obs-teleprompter-1.0.0-macos-arm64.zip \
+unzip obs-teleprompter-1.1.0-macos-arm64.zip \
   -d ~/Library/Application\ Support/obs-studio/plugins/</div>
   </div>
 </section>
@@ -246,7 +250,7 @@ unzip obs-teleprompter-1.0.0-macos-arm64.zip \
     </details>
     <details>
       <summary>Will my viewers see the script?</summary>
-      <p>Only if you want them to. The prompter is a regular OBS source, so you decide which scenes it appears in. Keep it in a preview-only scene (or above your sources on a projector view) and it stays your secret.</p>
+      <p>No — and not because of careful scene setup. The script renders in a private window that macOS excludes from screen capture at the operating-system level, so it can't end up in your recording, stream, screen share, or screenshots even if you capture the exact screen it's on. If you ever <em>want</em> the text in your output, there's a checkbox for that.</p>
     </details>
     <details>
       <summary>What do I need to run it?</summary>
@@ -267,8 +271,8 @@ unzip obs-teleprompter-1.0.0-macos-arm64.zip \
   <div class="wrap">
     <h2>Your next take, without the darting eyes.</h2>
     <p class="lead" style="margin: 10px auto 30px;">Free download. Installed in two minutes. In your next video today.</p>
-    <a class="cta" href="obs-teleprompter-1.0.0-macos-arm64.zip" download>Download OBS Teleprompter</a>
-    <span class="cta-note">v1.0.0 · macOS (Apple Silicon) · OBS Studio 32</span>
+    <a class="cta" href="obs-teleprompter-1.1.0-macos-arm64.zip" download>Download OBS Teleprompter</a>
+    <span class="cta-note">v1.1.0 · macOS (Apple Silicon) · OBS Studio 32</span>
   </div>
 </section>
 
